@@ -54,8 +54,12 @@ const tools = [
 const G = "https://graph.facebook.com/v21.0";
 const auth = { Authorization: `Bearer ${WHATSAPP_TOKEN}` };
 const wa = (path, opts = {}) => fetch(`${G}/${path}`, { ...opts, headers: { ...auth, "Content-Type": "application/json" } });
-const send = (to, text) => wa(`${WHATSAPP_PHONE_ID}/messages`, { method: "POST",
-  body: JSON.stringify({ messaging_product: "whatsapp", to, text: { body: text } }) });
+async function send(to, text) {
+  const r = await wa(`${WHATSAPP_PHONE_ID}/messages`, { method: "POST",
+    body: JSON.stringify({ messaging_product: "whatsapp", to, text: { body: text } }) });
+  if (!r.ok) console.error(`ERROR WhatsApp al enviar a ${to}: HTTP ${r.status} ${(await r.text()).slice(0, 300)}`);
+  return r;
+}
 
 async function sendPdf(to, buf, filename, caption) {
   const form = new FormData();
@@ -64,8 +68,9 @@ async function sendPdf(to, buf, filename, caption) {
   form.append("file", new Blob([buf], { type: "application/pdf" }), filename);
   const up = await (await fetch(`${G}/${WHATSAPP_PHONE_ID}/media`, { method: "POST", headers: auth, body: form })).json();
   if (!up.id) throw new Error("Fallo subiendo PDF: " + JSON.stringify(up));
-  await wa(`${WHATSAPP_PHONE_ID}/messages`, { method: "POST",
+  const r = await wa(`${WHATSAPP_PHONE_ID}/messages`, { method: "POST",
     body: JSON.stringify({ messaging_product: "whatsapp", to, type: "document", document: { id: up.id, filename, caption } }) });
+  if (!r.ok) console.error(`ERROR WhatsApp al enviar PDF a ${to}: HTTP ${r.status} ${(await r.text()).slice(0, 300)}`);
 }
 
 async function downloadImage(mediaId) {
@@ -216,6 +221,7 @@ app.post("/webhook", async (req, res) => {
     const msg = value?.messages?.[0];
     if (!msg) return;
     const from = msg.from;
+    console.log(`Entrante de ${from}: ${msg.type}`);
     const text = msg.type === "text" ? msg.text.body : msg.image?.caption || "";
 
     // 1) Mensaje de un vendedor: "@numero texto" o "@numero /bot"
@@ -255,7 +261,7 @@ app.post("/webhook", async (req, res) => {
         `Confirma con el la ciudad o provincia y guardala con save_customer_location.`;
     } else content = "(el cliente envio algo que no es texto, foto ni ubicacion)";
     await send(from, await ask(from, content));
-  } catch (e) { console.error(e); }
+  } catch (e) { console.error("ERROR procesando mensaje:", e?.status || "", e?.message || e); }
 });
 
 app.listen(PORT, () => {
