@@ -1,0 +1,23 @@
+VARIABLES PARA RAILWAY (pestana Variables). Una por una: nombre a la izquierda, valor a la derecha.
+
+ANTHROPIC_API_KEY   = tu clave nueva sk-ant-...
+WHATSAPP_TOKEN      = token PERMANENTE de Meta (ver guia, paso F)
+WHATSAPP_PHONE_ID   = 1376207572252539
+VERIFY_TOKEN        = Zuten.2026
+APP_SECRET          = Clave secreta de la app (Meta > Configuracion de la app > Basica)
+STORE_NAME          = Zuten Industrial
+STORE_CONTACT       = Tel 809-000-0000 | ventas@tuempresa.com
+REP_WHATSAPP        = 18299603485
+TAX_RATE            = 0
+QUOTE_NOTE          = Precios sujetos a cambio sin previo aviso. Flete y tiempo de entrega los confirma su representante.
+DB_PATH             = /data/bot.db
+
+--- Directus (datos de TI) ---
+DIRECTUS_URL        = https://api.zutenindustrial.com
+DIRECTUS_TOKEN      = token estatico de SOLO LECTURA (lo crea TI; ver PARA_TI_DIRECTUS.md)
+DIRECTUS_COLLECTION = nombre exacto de la coleccion de productos
+SYNC_MINUTES        = 15
+ADMIN_KEY           = una clave larga que inventes (para forzar sincronizacion)
+(Opcionales: DIRECTUS_FIELDS y DIRECTUS_FILTER, solo si TI lo indica)
+
+IMPORTANTE: esta lista NO lleva claves reales. Pon los valores solo en Railway, nunca en GitHub.
