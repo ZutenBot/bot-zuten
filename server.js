@@ -165,6 +165,32 @@ app.use(express.json({ verify: (req, _res, buf) => { req.rawBody = buf; } }));
 
 app.get("/", (_req, res) => res.send("Bot activo"));
 
+// ---------- Politica de privacidad (URL publica para Meta) ----------
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+function privacyHtml() {
+  const n = esc(STORE_NAME), c = esc(STORE_CONTACT || "los datos de contacto indicados en nuestro perfil de WhatsApp");
+  return `<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Politica de privacidad - ${n}</title>
+<style>body{font-family:system-ui,Segoe UI,Arial,sans-serif;max-width:760px;margin:0 auto;padding:24px 16px;line-height:1.6;color:#1b1b1b}h1{font-size:1.6rem}h2{font-size:1.15rem;margin-top:1.6rem}</style></head><body>
+<h1>Politica de privacidad</h1>
+<p><strong>${n}</strong> (en adelante, "nosotros") atiende consultas y cotizaciones de productos de acero por WhatsApp. Esta politica explica que datos usamos y para que.</p>
+<h2>Datos que recibimos</h2>
+<ul><li>Tu numero de WhatsApp y el nombre de tu perfil.</li><li>Los mensajes, fotos y ubicacion que nos envies voluntariamente.</li><li>Los datos que nos des para una cotizacion (nombre o razon social, RNC, telefono, ciudad o direccion) y los productos y cantidades que solicites.</li></ul>
+<h2>Para que los usamos</h2>
+<ul><li>Responder tus consultas y preparar cotizaciones.</li><li>Asignarte el representante de ventas de tu zona y que te contacte.</li><li>Mejorar la atencion y llevar el historial de cotizaciones.</li></ul>
+<h2>Con quien los compartimos</h2>
+<p>No vendemos tus datos. Para operar el servicio usamos proveedores que procesan la informacion por nuestra cuenta: Meta (WhatsApp Business Platform), Anthropic (asistente de inteligencia artificial que redacta las respuestas), y el proveedor de alojamiento donde corre el servicio. Tus mensajes pueden ser vistos por nuestros representantes de ventas cuando los atienden.</p>
+<h2>Conservacion</h2>
+<p>Conservamos las conversaciones y cotizaciones mientras sean necesarias para atenderte y por los plazos exigidos por la ley aplicable.</p>
+<h2>Tus derechos y eliminacion de datos</h2>
+<p>Puedes pedir acceso, correccion o eliminacion de tus datos escribiendonos por WhatsApp con el mensaje "eliminar mis datos", o a: ${c}. Atenderemos la solicitud en un plazo razonable.</p>
+<h2>Contacto</h2>
+<p>${n} &middot; ${c}</p>
+<p style="color:#666;font-size:.9rem">Ultima actualizacion: ${new Date().toLocaleDateString("es-DO")}</p>
+</body></html>`;
+}
+app.get(["/privacidad", "/eliminar-datos"], (_req, res) => res.type("html").send(privacyHtml()));
+
 // Forzar sincronizacion y ver estado: /admin/sync?key=TU_ADMIN_KEY
 app.get("/admin/sync", async (req, res) => {
   if (!ADMIN_KEY || req.query.key !== ADMIN_KEY) return void res.sendStatus(403);
